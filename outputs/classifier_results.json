@@ -1,0 +1,23 @@
+{
+  "n_train": 197772,
+  "n_test": 84760,
+  "test_fraud_rate_pct": 2.1059,
+  "pr_auc": 0.3104,
+  "chosen_threshold": 0.6203,
+  "precision": 0.1725,
+  "recall": 0.4409,
+  "f1": 0.248,
+  "confusion_matrix": {
+    "tn": 79199,
+    "fp": 3776,
+    "fn": 998,
+    "tp": 787
+  },
+  "false_positives_per_1000_flagged": 827.5,
+  "expected_cost_usd_at_threshold": 224952.0,
+  "baseline_cost_usd_do_nothing": 321300.0,
+  "cost_assumptions": {
+    "cost_false_negative_usd": 180.0,
+    "cost_false_positive_usd": 12.0
+  }
+}

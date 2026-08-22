@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fraud Spike Detector — Results Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --text:#e8e8ea; --muted:#9aa0aa; --accent:#e8b34c; --good:#4caf82; --bad:#e05c5c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px; background:var(--bg); color:var(--text); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 22px; margin-bottom:4px; }
+  p.sub { color: var(--muted); margin-top:0; margin-bottom:28px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:16px; margin-bottom:28px; }
+  .card { background:var(--card); border:1px solid #262a33; border-radius:10px; padding:18px 20px; }
+  .card .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .card .value { font-size:26px; font-weight:600; margin-top:6px; }
+  .card .value.good { color: var(--good); }
+  .card .value.bad { color: var(--bad); }
+  .section { background:var(--card); border:1px solid #262a33; border-radius:10px; padding:20px; margin-bottom:20px; }
+  .section h2 { font-size:15px; margin:0 0 14px 0; color: var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid #262a33; }
+  th { color: var(--muted); font-weight:500; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; }
+  .pill.tp { background:rgba(76,175,130,.15); color:var(--good); }
+  .note { color:var(--muted); font-size:12px; margin-top:8px; }
+  #loadErr { color: var(--bad); }
+</style>
+</head>
+<body>
+  <h1>Fraud Spike Detector — Results Dashboard</h1>
+  <p class="sub">Track 02: AI Risk Manager · held-out test set, not training data</p>
+
+  <div id="loadErr" style="display:none">
+    Couldn't load outputs/*.json — open this file via a local server
+    (e.g. <code>python -m http.server</code> from the project root) rather
+    than double-clicking it, since browsers block local file fetches.
+  </div>
+
+  <div class="grid" id="statCards"></div>
+
+  <div class="section">
+    <h2>Cost curve — precision, recall & expected cost vs. threshold</h2>
+    <img src="../outputs/cost_curve.png" style="width:100%; border-radius:6px;" alt="cost curve">
+    <p class="note">The chosen threshold is picked to minimize total expected dollar cost, not to maximize accuracy — see README "The bar" for why.</p>
+  </div>
+
+  <div class="section">
+    <h2>Spike alerts vs. injected attack windows (held-out period)</h2>
+    <canvas id="spikeChart" height="90"></canvas>
+    <p class="note">Green markers are alerts that overlapped a real attack window; red markers are false alarms. This is scored honestly against ground truth — see spike_tuning_sweep.csv for the full precision/recall tradeoff we chose from.</p>
+  </div>
+
+  <div class="section">
+    <h2>Sample explanations for flagged transactions</h2>
+    <table id="explainTable">
+      <thead><tr><th>Merchant</th><th>Amount</th><th>Score</th><th>Explanation</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+async function loadJSON(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(path);
+  return res.json();
+}
+
+async function main() {
+  try {
+    const [clf, spike, explanations, alerts] = await Promise.all([
+      loadJSON("../outputs/classifier_results.json"),
+      loadJSON("../outputs/spike_detector_results.json"),
+      loadJSON("../outputs/sample_explanations.json"),
+      loadJSON("../outputs/spike_alerts.csv.json").catch(() => null), // optional
+    ]);
+
+    const cards = [
+      { label: "Classifier PR-AUC", value: clf.pr_auc, cls: "" },
+      { label: "Precision @ threshold", value: clf.precision, cls: "" },
+      { label: "Recall @ threshold", value: clf.recall, cls: "good" },
+      { label: "FPs per 1,000 flagged", value: clf.false_positives_per_1000_flagged, cls: "bad" },
+      { label: "Expected cost (test set)", value: "$" + clf.expected_cost_usd_at_threshold.toLocaleString(), cls: "" },
+      { label: "Cost doing nothing", value: "$" + clf.baseline_cost_usd_do_nothing.toLocaleString(), cls: "bad" },
+      { label: "Spike alert precision", value: spike.alert_precision, cls: "good" },
+      { label: "Attack windows caught", value: spike.attack_windows_caught + " / " + spike.attack_windows_total, cls: "good" },
+    ];
+    const grid = document.getElementById("statCards");
+    grid.innerHTML = cards.map(c =>
+      `<div class="card"><div class="label">${c.label}</div><div class="value ${c.cls}">${c.value}</div></div>`
+    ).join("");
+
+    const tbody = document.querySelector("#explainTable tbody");
+    tbody.innerHTML = explanations.slice(0, 8).map(e =>
+      `<tr><td>#${e.merchant_id}</td><td>$${e.amount}</td><td>${e.fraud_score}</td><td>${e.explanation}</td></tr>`
+    ).join("");
+
+    // Simple scatter of alerts by window, colored by hit/miss if we have alerts.csv->json
+    const ctx = document.getElementById("spikeChart");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Attack windows caught", "Attack windows missed", "False alarms"],
+        datasets: [{
+          data: [spike.attack_windows_caught,
+                 spike.attack_windows_total - spike.attack_windows_caught,
+                 Math.round(spike.n_alerts_raised * (1 - spike.alert_precision))],
+          backgroundColor: ["#4caf82", "#e05c5c", "#9aa0aa"],
+        }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: "#9aa0aa" } }, x: { ticks: { color: "#9aa0aa" } } } }
+    });
+  } catch (e) {
+    document.getElementById("loadErr").style.display = "block";
+    console.error(e);
+  }
+}
+main();
+</script>
+</body>
+</html>

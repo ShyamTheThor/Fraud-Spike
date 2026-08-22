@@ -1,0 +1,72 @@
+[
+  {
+    "merchant_id": 8,
+    "time_s": 1172604.0880296906,
+    "amount": 21.77,
+    "fraud_score": 0.672,
+    "explanation": "Flagged (score=0.67): V3 is 2.6sd above normal; V1 is 2.0sd above normal; V2 is 1.8sd below normal."
+  },
+  {
+    "merchant_id": 4,
+    "time_s": 1036937.9860311728,
+    "amount": 22.49,
+    "fraud_score": 0.685,
+    "explanation": "Flagged (score=0.68): V8 is 2.5sd above normal; V7 is 1.7sd above normal; V3 is 1.3sd above normal."
+  },
+  {
+    "merchant_id": 3,
+    "time_s": 1037915.659274627,
+    "amount": 6.39,
+    "fraud_score": 0.628,
+    "explanation": "Flagged (score=0.63): V6 is 1.9sd above normal; V2 is 1.6sd below normal; V7 is 1.4sd above normal."
+  },
+  {
+    "merchant_id": 12,
+    "time_s": 1108842.311706636,
+    "amount": 22.6,
+    "fraud_score": 0.763,
+    "explanation": "Flagged (score=0.76): V3 is 2.5sd above normal; V6 is 1.2sd above normal; V1 is 0.9sd above normal."
+  },
+  {
+    "merchant_id": 0,
+    "time_s": 852485.9884553978,
+    "amount": 12.31,
+    "fraud_score": 0.681,
+    "explanation": "Flagged (score=0.68): V7 is 2.0sd above normal; V8 is 1.6sd above normal; V3 is 1.5sd above normal."
+  },
+  {
+    "merchant_id": 18,
+    "time_s": 1096360.0553151297,
+    "amount": 17.44,
+    "fraud_score": 0.991,
+    "explanation": "Flagged (score=0.99): V4 is 4.7sd above normal; V2 is 3.6sd above normal; V8 is 3.6sd above normal."
+  },
+  {
+    "merchant_id": 17,
+    "time_s": 916633.9499955864,
+    "amount": 20.21,
+    "fraud_score": 0.996,
+    "explanation": "Flagged (score=1.00): V3 is 4.6sd above normal; V2 is 4.4sd above normal; V6 is 4.2sd above normal."
+  },
+  {
+    "merchant_id": 2,
+    "time_s": 1124170.1609598806,
+    "amount": 19.9,
+    "fraud_score": 0.763,
+    "explanation": "Flagged (score=0.76): V9 is 2.0sd above normal; V10 is 1.9sd above normal; V1 is 1.3sd above normal."
+  },
+  {
+    "merchant_id": 5,
+    "time_s": 879109.8065887886,
+    "amount": 15.0,
+    "fraud_score": 0.894,
+    "explanation": "Flagged (score=0.89): V3 is 2.1sd above normal; V8 is 1.9sd above normal; V5 is 1.8sd above normal."
+  },
+  {
+    "merchant_id": 0,
+    "time_s": 1074103.5951445368,
+    "amount": 21.94,
+    "fraud_score": 0.918,
+    "explanation": "Flagged (score=0.92): V7 is 3.7sd above normal; V5 is 2.8sd above normal; V1 is 1.8sd above normal."
+  }
+]

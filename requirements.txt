@@ -1,0 +1,14 @@
+# Core pipeline (verified working in this repo)
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.4
+matplotlib>=3.8
+joblib>=1.3
+
+# API layer (app/api.py) — install locally, not required to run src/*.py
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.0
+
+# Optional: only if you replace app/dashboard.html with a Streamlit app instead
+# streamlit>=1.35

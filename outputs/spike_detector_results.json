@@ -1,0 +1,13 @@
+{
+  "n_alerts_raised": 5,
+  "alert_precision": 0.8,
+  "attack_windows_total": 4,
+  "attack_windows_caught": 4,
+  "attack_window_recall": 1.0,
+  "attack_windows_caught_ids": [
+    1,
+    3,
+    5,
+    7
+  ]
+}
